@@ -6,7 +6,8 @@ use Exception;
 use Predis\Client;
 use TusPhp\Cache\RedisStore;
 use PHPUnit\Framework\TestCase;
-use Predis\Connection\ConnectionException;
+use Predis\Connection\Resource\Exception\StreamInitException;
+use PHPUnit\Framework\Attributes\Depends;
 
 /**
  * @coversDefaultClass \TusPhp\Cache\RedisStore
@@ -40,7 +41,7 @@ class RedisStoreTest extends TestCase
             $connection->getRedis()->ping();
 
             static::$redisStore = $connection;
-        } catch (ConnectionException $e) {
+        } catch (StreamInitException $e) {
             static::$redisStore = false;
         }
 
@@ -69,7 +70,7 @@ class RedisStoreTest extends TestCase
      * @covers ::__construct
      * @covers ::getRedis
      */
-    public function it_passes_proper_options_to_redis_client(): void
+    public function test_it_passes_proper_options_to_redis_client(): void
     {
         $options = [
             'host' => '129.0.0.1',
@@ -82,7 +83,7 @@ class RedisStoreTest extends TestCase
         try {
             $redisStore->getRedis()->ping();
         } catch (Exception $e) {
-            $this->assertInstanceOf(ConnectionException::class, $e);
+            $this->assertInstanceOf(StreamInitException::class, $e);
         }
     }
 
@@ -92,7 +93,7 @@ class RedisStoreTest extends TestCase
      * @covers ::setPrefix
      * @covers ::getPrefix
      */
-    public function it_sets_and_gets_redis_cache_prefix(): void
+    public function test_it_sets_and_gets_redis_cache_prefix(): void
     {
         $this->assertEquals('tus:', static::$redisStore->getPrefix());
         $this->assertInstanceOf(RedisStore::class, static::$redisStore->setPrefix('redis:'));
@@ -107,7 +108,7 @@ class RedisStoreTest extends TestCase
      * @covers ::setTtl
      * @covers ::delete
      */
-    public function it_sets_and_gets_cache_contents(): void
+    public function test_it_sets_and_gets_cache_contents(): void
     {
         $cacheContent = ['expires_at' => 'Sat, 09 Dec 2017 16:25:51 GMT', 'offset' => 100];
 
@@ -136,9 +137,9 @@ class RedisStoreTest extends TestCase
      * @covers ::set
      * @covers ::get
      *
-     * @depends it_sets_and_gets_cache_contents
      */
-    public function it_doesnt_replace_cache_key_in_set(): void
+    #[Depends('test_it_sets_and_gets_cache_contents')]
+    public function test_it_doesnt_replace_cache_key_in_set(): void
     {
         $this->assertTrue(static::$redisStore->set($this->checksum, ['offset' => 500]));
 
@@ -153,7 +154,7 @@ class RedisStoreTest extends TestCase
      *
      * @covers ::get
      */
-    public function it_returns_contents_if_not_expired(): void
+    public function test_it_returns_contents_if_not_expired(): void
     {
         $cacheContent = ['expires_at' => 'Sat, 09 Dec 2017 16:25:51 GMT', 'offset' => 500];
 
@@ -165,7 +166,7 @@ class RedisStoreTest extends TestCase
      *
      * @covers ::get
      */
-    public function it_returns_null_if_cache_is_expired(): void
+    public function test_it_returns_null_if_cache_is_expired(): void
     {
         $cacheContent = ['expires_at' => 'Thu, 07 Dec 2017 16:25:51 GMT', 'offset' => 100];
 
@@ -178,7 +179,7 @@ class RedisStoreTest extends TestCase
      *
      * @covers ::get
      */
-    public function it_returns_expired_contents_if_with_expired_is_true(): void
+    public function test_it_returns_expired_contents_if_with_expired_is_true(): void
     {
         $cacheContent = ['expires_at' => 'Thu, 07 Dec 2017 16:25:51 GMT', 'offset' => 100];
 
@@ -194,7 +195,7 @@ class RedisStoreTest extends TestCase
      * @covers ::get
      * @covers ::delete
      */
-    public function it_deletes_cache_content(): void
+    public function test_it_deletes_cache_content(): void
     {
         $cacheContent = ['expires_at' => 'Fri, 08 Dec 2017 16:25:51 GMT', 'offset' => 100];
 
@@ -212,7 +213,7 @@ class RedisStoreTest extends TestCase
      * @covers ::get
      * @covers ::deleteAll
      */
-    public function it_deletes_all_cache_keys(): void
+    public function test_it_deletes_all_cache_keys(): void
     {
         $checksum1    = 'checksum-1';
         $checksum2    = 'checksum-2';
@@ -231,7 +232,7 @@ class RedisStoreTest extends TestCase
      *
      * @covers ::getRedis
      */
-    public function it_gets_redis_object(): void
+    public function test_it_gets_redis_object(): void
     {
         $this->assertInstanceOf(Client::class, static::$redisStore->getRedis());
     }
@@ -241,7 +242,7 @@ class RedisStoreTest extends TestCase
      *
      * @covers ::keys
      */
-    public function it_gets_cache_keys(): void
+    public function test_it_gets_cache_keys(): void
     {
         $this->assertTrue(static::$redisStore->set($this->checksum, []));
         $this->assertEquals([static::$redisStore->getPrefix() . $this->checksum], static::$redisStore->keys());

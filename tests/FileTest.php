@@ -3,6 +3,7 @@
 namespace TusPhp\Test;
 
 use TusPhp\File;
+use PHPUnit\Framework\Attributes\Depends;
 use Mockery as m;
 use TusPhp\Cache\FileStore;
 use TusPhp\Cache\CacheFactory;
@@ -40,7 +41,7 @@ class FileTest extends TestCase
      * @covers ::setMeta
      * @covers ::details
      */
-    public function it_sets_meta_and_gets_details(): void
+    public function test_it_sets_meta_and_gets_details(): void
     {
         $this->file->setMeta(200, 2056, '/path/to/file.pdf', 'http://tus.local/uploads/file.pdf');
 
@@ -61,7 +62,7 @@ class FileTest extends TestCase
      * @covers ::getName
      * @covers ::setName
      */
-    public function it_sets_and_gets_name(): void
+    public function test_it_sets_and_gets_name(): void
     {
         $this->assertEquals('tus.txt', $this->file->getName());
 
@@ -75,7 +76,7 @@ class FileTest extends TestCase
      * @covers ::setFileSize
      * @covers ::getFileSize
      */
-    public function it_sets_and_gets_file_size(): void
+    public function test_it_sets_and_gets_file_size(): void
     {
         $this->assertEquals(1024, $this->file->getFileSize());
 
@@ -89,7 +90,7 @@ class FileTest extends TestCase
      * @covers ::getChecksum
      * @covers ::setChecksum
      */
-    public function it_sets_and_gets_checksum(): void
+    public function test_it_sets_and_gets_checksum(): void
     {
         $checksum = '74f02d6da32082463e382f2274e85fd8eae3e81f739f8959abc91865656e3b3a';
 
@@ -103,7 +104,7 @@ class FileTest extends TestCase
      * @covers ::setKey
      * @covers ::getKey
      */
-    public function it_sets_and_gets_key(): void
+    public function test_it_sets_and_gets_key(): void
     {
         $key = uniqid();
 
@@ -117,7 +118,7 @@ class FileTest extends TestCase
      * @covers ::getOffset
      * @covers ::setOffset
      */
-    public function it_sets_and_gets_offset(): void
+    public function test_it_sets_and_gets_offset(): void
     {
         $this->assertEquals(100, $this->file->getOffset());
         $this->assertInstanceOf(File::class, $this->file->setOffset(500));
@@ -130,7 +131,7 @@ class FileTest extends TestCase
      * @covers ::getLocation
      * @covers ::setLocation
      */
-    public function it_sets_and_gets_location(): void
+    public function test_it_sets_and_gets_location(): void
     {
         $this->assertEquals('http://tus.local/uploads/file.txt', $this->file->getLocation());
 
@@ -146,7 +147,7 @@ class FileTest extends TestCase
      * @covers ::getFilePath
      * @covers ::setFilePath
      */
-    public function it_sets_and_gets_file_path(): void
+    public function test_it_sets_and_gets_file_path(): void
     {
         $this->assertEquals('/path/to/file.txt', $this->file->getFilePath());
 
@@ -161,7 +162,7 @@ class FileTest extends TestCase
      *
      * @covers ::getInputStream
      */
-    public function it_gets_input_stream(): void
+    public function test_it_gets_input_stream(): void
     {
         $this->assertEquals('php://input', $this->file->getInputStream());
     }
@@ -171,7 +172,7 @@ class FileTest extends TestCase
      *
      * @covers ::setUploadMetadata
      */
-    public function it_sets_upload_metadata(): void
+    public function test_it_sets_upload_metadata(): void
     {
         $metadata = [
             'offset' => 200,
@@ -188,7 +189,7 @@ class FileTest extends TestCase
      * @covers ::open
      * @covers ::exists
      */
-    public function it_throws_404_for_invalid_file(): void
+    public function test_it_throws_404_for_invalid_file(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessage('File not found.');
@@ -202,7 +203,7 @@ class FileTest extends TestCase
      * @covers ::open
      * @covers ::exists
      */
-    public function it_throws_exception_for_file_with_no_permission(): void
+    public function test_it_throws_exception_for_file_with_no_permission(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessageMatches('/Unable to open [a-zA-Z0-9-\/.]+/');
@@ -221,7 +222,7 @@ class FileTest extends TestCase
      * @covers ::exists
      * @covers ::close
      */
-    public function it_opens_a_file(): void
+    public function test_it_opens_a_file(): void
     {
         $file = __DIR__ . '/Fixtures/empty.txt';
 
@@ -237,7 +238,7 @@ class FileTest extends TestCase
      *
      * @covers ::exists
      */
-    public function it_checks_if_file_exists_based_on_mode(): void
+    public function test_it_checks_if_file_exists_based_on_mode(): void
     {
         $this->assertTrue($this->file->exists('php://input'));
         $this->assertTrue($this->file->exists(__DIR__ . '/Fixtures/empty.txt'));
@@ -249,7 +250,7 @@ class FileTest extends TestCase
      *
      * @covers ::exists
      */
-    public function it_throws_file_exception_if_file_doesnt_exists_for_read_mode(): void
+    public function test_it_throws_file_exception_if_file_doesnt_exists_for_read_mode(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessage('File not found.');
@@ -264,7 +265,7 @@ class FileTest extends TestCase
      *
      * @runInSeparateProcess
      */
-    public function it_throws_exception_if_it_cannot_seek(): void
+    public function test_it_throws_exception_if_it_cannot_seek(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessage('Cannot move pointer to desired position.');
@@ -282,7 +283,7 @@ class FileTest extends TestCase
      * @covers ::seek
      * @covers ::close
      */
-    public function it_moves_to_proper_location_in_a_file(): void
+    public function test_it_moves_to_proper_location_in_a_file(): void
     {
         $file = __DIR__ . '/Fixtures/data.txt';
 
@@ -302,7 +303,7 @@ class FileTest extends TestCase
      * @covers ::read
      * @covers ::close
      */
-    public function it_reads_from_a_file(): void
+    public function test_it_reads_from_a_file(): void
     {
         $file   = __DIR__ . '/Fixtures/data.txt';
         $handle = $this->file->open($file, 'r');
@@ -322,7 +323,7 @@ class FileTest extends TestCase
      * @covers ::read
      * @covers ::close
      */
-    public function it_writes_to_a_file(): void
+    public function test_it_writes_to_a_file(): void
     {
         $file   = __DIR__ . '/.tmp/upload.txt';
         $handle = $this->file->open($file, 'w+');
@@ -346,7 +347,7 @@ class FileTest extends TestCase
      *
      * @covers ::merge
      */
-    public function it_throws_file_exception_if_file_to_merge_doesnt_exist(): void
+    public function test_it_throws_file_exception_if_file_to_merge_doesnt_exist(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessage('File to be merged not found.');
@@ -371,7 +372,7 @@ class FileTest extends TestCase
      * @covers ::copy
      * @covers ::merge
      */
-    public function it_merges_two_or_more_files(): string
+    public function test_it_merges_two_or_more_files(): string
     {
         $path  = __DIR__ . '/.tmp/fld';
         $files = [
@@ -399,11 +400,10 @@ class FileTest extends TestCase
     /**
      * @test
      *
-     * @depends it_merges_two_or_more_files
-     *
      * @covers ::delete
      */
-    public function it_deletes_all_files_and_folder(string $path): void
+    #[Depends('test_it_merges_two_or_more_files')]
+    public function test_it_deletes_all_files_and_folder(string $path): void
     {
         $files = [
             "$path/1",
@@ -422,7 +422,7 @@ class FileTest extends TestCase
      * @covers ::copy
      * @covers ::merge
      */
-    public function it_throws_file_exception_if_it_cannot_copy_file(): void
+    public function test_it_throws_file_exception_if_it_cannot_copy_file(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessageMatches('/Cannot copy source \(.+\) to destination \(.+\)\./');
@@ -441,7 +441,7 @@ class FileTest extends TestCase
      * @covers ::delete
      * @covers ::deleteFiles
      */
-    public function it_deletes_files_only(): string
+    public function test_it_deletes_files_only(): string
     {
         $path = __DIR__ . '/.tmp/fld';
 
@@ -472,12 +472,11 @@ class FileTest extends TestCase
     /**
      * @test
      *
-     * @depends it_deletes_files_only
-     *
      * @covers ::delete
      * @covers ::deleteFiles
      */
-    public function it_doesnt_delete_folder_if_file_path_is_not_given(string $path): void
+    #[Depends('test_it_deletes_files_only')]
+    public function test_it_doesnt_delete_folder_if_file_path_is_not_given(string $path): void
     {
         $this->file->delete([], true);
 
@@ -487,12 +486,11 @@ class FileTest extends TestCase
     /**
      * @test
      *
-     * @depends it_deletes_files_only
-     *
      * @covers ::delete
      * @covers ::deleteFiles
      */
-    public function it_deletes_empty_folder(string $path)
+    #[Depends('test_it_deletes_files_only')]
+    public function test_it_deletes_empty_folder(string $path)
     {
         $this->file->delete(["$path/1"], true);
 
@@ -504,7 +502,7 @@ class FileTest extends TestCase
      *
      * @covers ::upload
      */
-    public function it_throws_file_exception_if_already_uploaded(): void
+    public function test_it_throws_file_exception_if_already_uploaded(): void
     {
         $this->assertEquals(1000, $this->file->setOffset(1000)->upload(1000));
     }
@@ -515,7 +513,7 @@ class FileTest extends TestCase
      * @covers ::upload
      * @covers ::open
      */
-    public function it_throws_404_if_source_file_not_found(): void
+    public function test_it_throws_404_if_source_file_not_found(): void
     {
         $this->expectException(FileException::class);
         $this->expectExceptionMessageMatches('/Unable to open [a-zA-Z0-9-\/.]+/');
@@ -528,7 +526,7 @@ class FileTest extends TestCase
      *
      * @covers ::upload
      */
-    public function it_throws_exception_if_uploaded_file_is_corrupt(): void
+    public function test_it_throws_exception_if_uploaded_file_is_corrupt(): void
     {
         $this->expectException(OutOfRangeException::class);
         $this->expectExceptionMessage('The uploaded file is corrupt.');
@@ -572,7 +570,7 @@ class FileTest extends TestCase
      *
      * @runInSeparateProcess
      */
-    public function it_uploads_a_chunk(): void
+    public function test_it_uploads_a_chunk(): void
     {
         $file       = __DIR__ . '/.tmp/upload.txt';
         $dataFile   = __DIR__ . '/Fixtures/large.txt';
@@ -628,7 +626,7 @@ class FileTest extends TestCase
      *
      * @runInSeparateProcess
      */
-    public function it_uploads_complete_file(): void
+    public function test_it_uploads_complete_file(): void
     {
         $file       = __DIR__ . '/.tmp/upload.txt';
         $data       = file_get_contents(__DIR__ . '/Fixtures/data.txt');
