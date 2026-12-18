@@ -87,8 +87,8 @@ class FileStore extends AbstractCache
      */
     protected function createCacheDir(): void
     {
-        if (!file_exists($this->cacheDir) && !mkdir($concurrentDirectory = $this->cacheDir) && !is_dir($concurrentDirectory)) {
-            throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
+        if ( ! file_exists($this->cacheDir) && ! mkdir($concurrentDirectory = $this->cacheDir) && ! is_dir($concurrentDirectory)) {
+            throw new \RuntimeException(\sprintf('Directory "%s" was not created', $concurrentDirectory));
         }
     }
 

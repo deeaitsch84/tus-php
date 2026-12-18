@@ -33,7 +33,7 @@ class CorsTest extends TestCase
      *
      * @covers ::handle
      */
-    public function it_adds_cors_headers(): void
+    public function test_it_adds_cors_headers(): void
     {
         $requestMock  = m::mock(Request::class, [])->makePartial();
         $responseMock = m::mock(Response::class);
