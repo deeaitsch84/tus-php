@@ -14,6 +14,7 @@ use TusPhp\Exception\FileException;
 use GuzzleHttp\Exception\ClientException;
 use TusPhp\Exception\ConnectionException;
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\NetworkTimeoutException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -574,7 +575,8 @@ class ClientTest extends TestCase
      *
      * @covers ::upload
      */
-    public function test_it_throws_connection_exception_for_network_issues(): void
+    #[DataProvider('networkExceptionProvider')]
+    public function test_it_throws_connection_exception_for_network_issues(string $exceptionClass): void
     {
         $this->expectException(ConnectionException::class);
         $this->expectExceptionMessage('Couldn\'t connect to server.');
@@ -582,9 +584,17 @@ class ClientTest extends TestCase
         $this->tusClientMock
             ->shouldReceive('sendHeadRequest')
             ->once()
-            ->andThrow(m::mock(ConnectException::class));
+            ->andThrow(m::mock($exceptionClass));
 
         $this->tusClientMock->upload(100);
+    }
+
+    public static function networkExceptionProvider(): array
+    {
+        return [
+            [ConnectException::class],
+            [NetworkTimeoutException::class],
+        ];
     }
 
     /**
@@ -770,9 +780,9 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                     'Upload-Checksum' => $checksum,
-                    'Upload-Offset' => $offset,
+                    'Upload-Offset' => (string) $offset,
                 ],
             ])
             ->andThrow($clientExceptionMock);
@@ -839,9 +849,9 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                     'Upload-Checksum' => $checksum,
-                    'Upload-Offset' => $offset,
+                    'Upload-Offset' => (string) $offset,
                 ],
             ])
             ->andThrow($clientExceptionMock);
@@ -908,9 +918,9 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                     'Upload-Checksum' => $checksum,
-                    'Upload-Offset' => $offset,
+                    'Upload-Offset' => (string) $offset,
                 ],
             ])
             ->andThrow($clientExceptionMock);
@@ -985,9 +995,9 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                     'Upload-Checksum' => $checksum,
-                    'Upload-Offset' => $offset,
+                    'Upload-Offset' => (string) $offset,
                 ],
             ])
             ->andThrow($clientExceptionMock);
@@ -1001,7 +1011,8 @@ class ClientTest extends TestCase
      * @covers ::sendPatchRequest
      * @covers ::handleClientException
      */
-    public function test_it_throws_connection_exception_if_it_cannot_connect_to_server(): void
+    #[DataProvider('networkExceptionProvider')]
+    public function test_it_throws_connection_exception_if_it_cannot_connect_to_server(string $exceptionClass): void
     {
         $this->expectException(ConnectionException::class);
         $this->expectExceptionMessage('Couldn\'t connect to server.');
@@ -1041,12 +1052,12 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                     'Upload-Checksum' => $checksum,
-                    'Upload-Offset' => $offset,
+                    'Upload-Offset' => (string) $offset,
                 ],
             ])
-            ->andThrow(m::mock(ConnectException::class));
+            ->andThrow(m::mock($exceptionClass));
 
 
         $this->tusClientMock->sendPatchRequest($bytes, $offset);
@@ -1095,12 +1106,17 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                     'Upload-Checksum' => $checksum,
-                    'Upload-Offset' => $offset,
+                    'Upload-Offset' => (string) $offset,
                 ],
             ])
-            ->andReturn($responseMock);
+            ->andReturnUsing(function ($url, $options) use ($responseMock, $data, $offset) {
+                $this->assertSame((string) \strlen($data), $options['headers']['Content-Length']);
+                $this->assertSame((string) $offset, $options['headers']['Upload-Offset']);
+
+                return $responseMock;
+            });
 
         $responseMock
             ->shouldReceive('getHeader')
@@ -1159,7 +1175,7 @@ class ClientTest extends TestCase
                 'body' => $data,
                 'headers' => [
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => mb_strlen($data),
+                    'Content-Length' => (string) mb_strlen($data),
                     'Upload-Checksum' => $checksum,
                     'Upload-Concat' => 'partial',
                 ],
@@ -1244,7 +1260,7 @@ class ClientTest extends TestCase
             ->with('/files', [
                 'body' => '',
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => $key,
                     'Upload-Checksum' => 'sha256 ' . base64_encode($checksum),
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),
@@ -1329,7 +1345,7 @@ class ClientTest extends TestCase
             ->with('/files', [
                 'body' => '',
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => $key,
                     'Upload-Checksum' => 'sha256 ' . base64_encode($checksum),
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),
@@ -1437,15 +1453,20 @@ class ClientTest extends TestCase
             ->with('/files', [
                 'body' => $data,
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => $key,
                     'Upload-Checksum' => 'sha256 ' . base64_encode($checksum),
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),
                     'Content-Type' => 'application/offset+octet-stream',
-                    'Content-Length' => \strlen($data),
+                    'Content-Length' => (string) \strlen($data),
                 ],
             ])
-            ->andReturn($responseMock);
+            ->andReturnUsing(function ($url, $options) use ($responseMock, $filePath, $data) {
+                $this->assertSame((string) filesize($filePath), $options['headers']['Upload-Length']);
+                $this->assertSame((string) \strlen($data), $options['headers']['Content-Length']);
+
+                return $responseMock;
+            });
 
         $this->assertEquals(
             ['location' => 'http://tus-server/files/' . $key, 'offset' => \strlen($data)],
@@ -1502,7 +1523,7 @@ class ClientTest extends TestCase
             ->with('/files', [
                 'body' => '',
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => $key,
                     'Upload-Checksum' => 'sha256 ' . base64_encode($checksum),
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),
@@ -1557,14 +1578,18 @@ class ClientTest extends TestCase
             ->once()
             ->with('/files', [
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => $key,
                     'Upload-Checksum' => 'sha256 ' . base64_encode($checksum),
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),
                     'Upload-Concat' => 'final;' . implode(' ', $partials),
                 ],
             ])
-            ->andReturn($responseMock);
+            ->andReturnUsing(function ($url, $options) use ($responseMock, $filePath) {
+                $this->assertSame((string) filesize($filePath), $options['headers']['Upload-Length']);
+
+                return $responseMock;
+            });
 
         $this->assertEquals(
             $checksum,
@@ -1618,7 +1643,7 @@ class ClientTest extends TestCase
             ->once()
             ->with('/files', [
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => $key,
                     'Upload-Checksum' => 'sha256 ' . base64_encode($checksum),
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),
@@ -1674,7 +1699,7 @@ class ClientTest extends TestCase
             ->once()
             ->with('/files', [
                 'headers' => [
-                    'Upload-Length' => filesize($filePath),
+                    'Upload-Length' => (string) filesize($filePath),
                     'Upload-Key' => '',
                     'Upload-Checksum' => 'sha256 ',
                     'Upload-Metadata' => 'filename ' . base64_encode($fileName),

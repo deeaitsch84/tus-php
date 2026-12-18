@@ -12,7 +12,7 @@ use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ClientException;
 use TusPhp\Exception\ConnectionException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\NetworkException;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class Client extends AbstractTus
@@ -388,7 +388,7 @@ class Client extends AbstractTus
         } catch (FileException | ClientException $e) {
             // Create a new upload.
             $this->url = $this->create($this->getKey());
-        } catch (ConnectException $e) {
+        } catch (NetworkException $e) {
             throw new ConnectionException("Couldn't connect to server.");
         }
 
@@ -454,7 +454,7 @@ class Client extends AbstractTus
         $bytes = $bytes < 0 ? $this->fileSize : $bytes;
 
         $headers = $this->headers + [
-            'Upload-Length' => $this->fileSize,
+            'Upload-Length' => (string) $this->fileSize,
             'Upload-Key' => $key,
             'Upload-Checksum' => $this->getUploadChecksumHeader(),
             'Upload-Metadata' => $this->getUploadMetadataHeader(),
@@ -466,7 +466,7 @@ class Client extends AbstractTus
 
             $headers += [
                 'Content-Type' => self::HEADER_CONTENT_TYPE,
-                'Content-Length' => \strlen($data),
+                'Content-Length' => (string) \strlen($data),
             ];
         }
 
@@ -517,7 +517,7 @@ class Client extends AbstractTus
     {
         $response = $this->getClient()->post($this->apiPath, [
             'headers' => $this->headers + [
-                'Upload-Length' => $this->fileSize,
+                'Upload-Length' => (string) $this->fileSize,
                 'Upload-Key' => $key,
                 'Upload-Checksum' => $this->getUploadChecksumHeader(),
                 'Upload-Metadata' => $this->getUploadMetadataHeader(),
@@ -619,14 +619,14 @@ class Client extends AbstractTus
         $data    = $this->getData($offset, $bytes);
         $headers = $this->headers + [
             'Content-Type' => self::HEADER_CONTENT_TYPE,
-            'Content-Length' => \strlen($data),
+            'Content-Length' => (string) \strlen($data),
             'Upload-Checksum' => $this->getUploadChecksumHeader(),
         ];
 
         if ($this->isPartial()) {
             $headers += ['Upload-Concat' => self::UPLOAD_TYPE_PARTIAL];
         } else {
-            $headers += ['Upload-Offset' => $offset];
+            $headers += ['Upload-Offset' => (string) $offset];
         }
 
         try {
@@ -638,7 +638,7 @@ class Client extends AbstractTus
             return (int) current($response->getHeader('upload-offset'));
         } catch (ClientException $e) {
             throw $this->handleClientException($e);
-        } catch (ConnectException $e) {
+        } catch (NetworkException $e) {
             throw new ConnectionException("Couldn't connect to server.");
         }
     }

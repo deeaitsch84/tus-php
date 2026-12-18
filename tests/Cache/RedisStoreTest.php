@@ -41,7 +41,7 @@ class RedisStoreTest extends TestCase
             $connection->getRedis()->ping();
 
             static::$redisStore = $connection;
-        } catch (ConnectionException $e) {
+        } catch (StreamInitException $e) {
             static::$redisStore = false;
         }
 
